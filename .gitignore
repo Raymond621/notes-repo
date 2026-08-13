@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+
+# Build / packaging
+build/
+dist/
+*.manifest
+*.spec.bak
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Local notes and attachments (keep on your machine only)
+notes-data/store.json
+notes-data/images/*
+!notes-data/images/.gitkeep
+notes-data/files/*
+!notes-data/files/.gitkeep
+
+# Local LLM / API secrets — never commit
+secrets/
+*.pem
+*_api_key*
+llm-config.json
+**/llm-config.json

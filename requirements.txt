@@ -1,0 +1,3 @@
+# 瀏覽器版筆記本僅需 Python 標準庫（3.10+ 建議）
+# 桌面視窗／打包 exe 請另裝：
+#   pip install -r requirements-desktop.txt

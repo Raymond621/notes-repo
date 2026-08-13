@@ -1,0 +1,77 @@
+---
+description: 與使用者共用 notes-app 筆記本；整理文件時優先寫入而非產出一次性 HTML/MD
+alwaysApply: true
+---
+
+# 共用筆記本（notes-app）
+
+使用者不擅長 Markdown / HTML，也難以自行修改一次性產出的檔案。請把**可長期保留、需要共同維護**的內容寫進專案筆記本，讓使用者用區塊編輯器直接修改（桌面視窗或 `http://127.0.0.1:8765`）。
+
+## 資料位置
+
+- 儲存檔：`notes-data/store.json`（與網頁／桌面版共用）
+- 啟動（擇一）：
+  - 桌面獨立視窗：`python notes_desktop.py`、雙擊 `start_notes_desktop.bat`，或執行 `dist\NotesDesktop\NotesDesktop.exe`
+  - 瀏覽器：`python start_notes.py` 或雙擊 `start_notes.bat` → `http://127.0.0.1:8765`
+- 寫入腳本：`python save_to_notes.py --title "標題" --text "內容"`
+- 打包 exe：雙擊 `build_notes_exe.bat`
+
+## 何時寫入筆記本
+
+使用者要求整理、記錄、摘要、會議記錄、待辦、流程說明、專案筆記時：
+
+1. **優先**寫入 `notes-data/store.json`（透過 `save_to_notes.py` 或直接編輯該 JSON）
+2. **不要**預設再產出獨立的 `.md` / `.html` 檔（除非使用者明確要匯出或分享用檔案）
+3. 若需更新既有筆記，用 `--append` 或編輯 `store.json` 中對應 note
+
+## 寫入方式（擇一）
+
+```powershell
+python save_to_notes.py --title "會議記錄 2026-06-30" --text "內容..."
+python save_to_notes.py --title "專案筆記" --file "temp.txt"
+python save_to_notes.py --title "專案筆記" --append --text "追加段落"
+python save_to_notes.py --title "郵件摘要" --folder "工作用" --text "內容..."
+python save_to_notes.py --list
+```
+
+或直接編輯 `notes-data/store.json` 的 `notes` / `folders` 陣列（格式與網頁一致）。
+
+## 資料夾分類
+
+- 使用者可在左側自行建立資料夾（例如：工作用、實做筆記）
+- 每則筆記有可選的 `folderId`；`null` 表示未分類
+- AI 寫入時若知道分類，加上 `--folder "工作用"`（不存在會自動建立）
+- 介面左上有常駐「重新載入」；約每 2 秒自動同步，切回視窗也會立刻檢查
+
+## 區塊格式（給 AI 用，使用者不需懂）
+
+每則筆記：
+
+```json
+{
+  "id": "uuid",
+  "title": "標題",
+  "folderId": null,
+  "blocks": [
+    { "id": "uuid", "type": "h1", "content": "大標題", "checked": false },
+    { "id": "uuid", "type": "paragraph", "content": "正文", "checked": false },
+    { "id": "uuid", "type": "bullet", "content": "清單項", "checked": false },
+    { "id": "uuid", "type": "todo", "content": "待辦", "checked": false }
+  ],
+  "createdAt": 0,
+  "updatedAt": 0,
+  "source": "ai"
+}
+```
+
+`type` 可為：`paragraph`、`h1`、`h2`、`h3`、`bullet`、`numbered`、`todo`、`image`、`pdf`。
+
+`image` / `pdf` 的 `content` 為 `notes-data/images/` 或 `notes-data/files/` 內的檔名；`alt` 可放說明或原始檔名。
+
+`save_to_notes.py` 的 `--text` 也支援簡單行首標記（`# `、`## `、`- `、`[ ]`、`- [ ]`），會自動轉成區塊；`- [ ]` / `[ ]` 會變成**可勾選待辦**。
+
+## 與使用者協作
+
+- 寫完後告知：已寫入哪個**標題**（若有資料夾一併說明）；請使用者點左側「重新載入」，或等約 2 秒自動同步
+- 鼓勵使用者在網頁裡直接改字、加待辦、建資料夾，無需學語法
+- 只有一次性、不需再改的內容才用一般檔案

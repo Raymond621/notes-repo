@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的筆記本</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>我的筆記本</h1>
+        <div class="sidebar-actions">
+          <button type="button" id="btn-reload" class="btn-ghost btn-reload" title="從伺服器重新載入最新資料">重新載入</button>
+          <button type="button" id="btn-new-note" class="btn-primary">＋ 新增筆記</button>
+        </div>
+      </div>
+      <div class="sidebar-search">
+        <input type="search" id="search-input" placeholder="搜尋筆記…" />
+      </div>
+
+      <div class="folder-panel">
+        <div class="folder-panel-header">
+          <span>資料夾</span>
+          <button type="button" id="btn-new-folder" class="btn-text" title="新增資料夾">＋ 新增</button>
+        </div>
+        <ul id="folder-list" class="folder-list"></ul>
+      </div>
+
+      <ul id="note-list" class="note-list"></ul>
+      <div class="sidebar-footer">
+        <button type="button" id="btn-export" class="btn-ghost">匯出備份</button>
+        <button type="button" id="btn-import" class="btn-ghost">匯入備份</button>
+        <input type="file" id="import-file" accept=".json" hidden />
+      </div>
+    </aside>
+
+    <main class="editor-pane" id="editor-pane">
+      <div class="empty-state" id="empty-state">
+        <p>選擇左側筆記，或點「新增筆記」開始書寫。</p>
+        <p class="hint">可先建立資料夾（例如：工作用、實做筆記）來分類。</p>
+      </div>
+
+      <div class="note-workspace hidden" id="note-workspace">
+        <header class="note-header">
+          <input
+            type="text"
+            id="note-title"
+            class="note-title"
+            placeholder="無標題"
+            spellcheck="true"
+          />
+          <div class="note-header-meta">
+            <label class="folder-select-wrap">
+              <span>資料夾</span>
+              <select id="note-folder-select" class="folder-select" title="移動到資料夾"></select>
+            </label>
+            <div class="save-status" id="save-status">已儲存</div>
+          </div>
+        </header>
+
+        <div class="toolbar" id="toolbar">
+          <span class="toolbar-label">區塊類型：</span>
+          <button type="button" data-type="paragraph" class="tool-btn active">正文</button>
+          <button type="button" data-type="h1" class="tool-btn">大標題</button>
+          <button type="button" data-type="h2" class="tool-btn">中標題</button>
+          <button type="button" data-type="h3" class="tool-btn">小標題</button>
+          <button type="button" data-type="bullet" class="tool-btn">項目符號</button>
+          <button type="button" data-type="numbered" class="tool-btn">編號清單</button>
+          <button type="button" data-type="todo" class="tool-btn">待辦事項</button>
+          <button type="button" id="btn-insert-image" class="tool-btn tool-btn-image">插入圖片</button>
+          <input type="file" id="image-input" accept="image/*" hidden />
+          <button type="button" id="btn-insert-pdf" class="tool-btn tool-btn-pdf">插入 PDF</button>
+          <input type="file" id="pdf-input" accept="application/pdf,.pdf" hidden />
+          <span class="toolbar-hint">Win+Shift+S 截圖後 <kbd>Ctrl+V</kbd> 直接貼上</span>
+        </div>
+
+        <div id="block-editor" class="block-editor"></div>
+
+        <footer class="editor-footer">
+          <span>可插入圖片／PDF；截圖後按 Ctrl+V 可貼圖，也可拖曳檔案進來。左側可點「重新載入」同步最新資料。</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="agent-pane collapsed" id="agent-pane" hidden>
+      <div class="agent-header">
+        <div>
+          <h2>AI 助手</h2>
+          <p class="agent-subtitle" id="agent-status">筆記整理 + 專業知識都可以問</p>
+        </div>
+        <div class="agent-header-actions">
+          <button type="button" id="btn-agent-settings" class="btn-ghost btn-small">設定</button>
+          <button type="button" id="btn-agent-clear" class="btn-ghost btn-small">清空</button>
+          <button type="button" id="btn-agent-toggle" class="btn-ghost btn-small" title="收合">收合</button>
+        </div>
+      </div>
+
+      <div class="agent-settings hidden" id="agent-settings">
+        <label>
+          API Base URL
+          <input type="text" id="cfg-api-base" placeholder="https://api.openai.com/v1" />
+        </label>
+        <label>
+          API Key
+          <input type="password" id="cfg-api-key" placeholder="本機 Ollama 可留空" autocomplete="off" />
+        </label>
+        <label>
+          Model
+          <input type="text" id="cfg-model" placeholder="gpt-4o-mini" />
+        </label>
+        <label>
+          助手模式
+          <select id="cfg-agent-mode">
+            <option value="auto">全能（筆記 + 一般知識）</option>
+            <option value="notes">只查筆記</option>
+            <option value="general">一般知識為主</option>
+          </select>
+        </label>
+        <label class="agent-check">
+          <input type="checkbox" id="cfg-enabled" checked />
+          啟用 AI 助手
+        </label>
+        <p class="agent-settings-hint" id="agent-config-hint">設定會存到本機 llm-config.json（不會提交到 Git）</p>
+        <div class="agent-settings-actions">
+          <button type="button" id="btn-agent-save-config" class="btn-primary btn-small">儲存設定</button>
+        </div>
+      </div>
+
+      <div class="agent-messages" id="agent-messages"></div>
+
+      <form class="agent-input-row" id="agent-form">
+        <textarea
+          id="agent-input"
+          rows="3"
+          placeholder="例如：筆記本裡有哪些工作相關筆記？郵件摘要在哪裡？"
+        ></textarea>
+        <button type="submit" id="btn-agent-send" class="btn-primary">送出</button>
+      </form>
+    </aside>
+  </div>
+
+  <button type="button" id="btn-agent-open" class="agent-fab hidden" title="開啟 AI 助手">AI</button>
+
+  <div id="sync-banner" class="sync-banner hidden">
+    <span>筆記已由其他地方更新（例如 AI 寫入）。建議先重新載入，避免覆蓋。</span>
+    <button type="button" id="btn-sync-reload" class="btn-primary btn-small">重新載入</button>
+    <button type="button" id="btn-sync-dismiss" class="btn-ghost btn-small">稍後</button>
+  </div>
+
+  <div id="slash-menu" class="slash-menu hidden" role="listbox"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

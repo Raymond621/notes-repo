@@ -1,0 +1,11 @@
+{
+  "apiBaseUrl": "https://api.openai.com/v1",
+  "apiKey": "請填入你的 API Key（本機 Ollama 可留空）",
+  "model": "gpt-4o-mini",
+  "enabled": false,
+  "temperature": 0.3,
+  "maxContextChars": 12000,
+  "timeoutSec": 180,
+  "agentMode": "auto",
+  "_comment": "agentMode: auto=筆記+一般知識；notes=只查筆記；general=一般知識為主。apiBaseUrl 需含 /v1。"
+}
